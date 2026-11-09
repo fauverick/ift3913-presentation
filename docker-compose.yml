@@ -1,0 +1,11 @@
+services:
+  jaeger:
+    # Enable jaeger-ui.json themes — avoids low-contrast UI when macOS uses dark appearance.
+    image: jaegertracing/all-in-one:1.76.0
+    volumes:
+      - ./jaeger-ui.json:/etc/jaeger/jaeger-ui.json:ro
+    command: --query.ui-config=/etc/jaeger/jaeger-ui.json
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"

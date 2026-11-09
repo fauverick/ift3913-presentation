@@ -1,0 +1,8 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+.DS_Store
+TASK.md
+PRESENTATION.md

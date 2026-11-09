@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Shop — OpenTelemetry</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface-2: #243044;
+      --text: #f0f4f8;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --radius: 14px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse 120% 80% at 50% -20%, #1e3a5f 0%, var(--bg) 55%);
+      color: var(--text);
+    }
+    .layout {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .nav {
+      display: flex;
+      gap: 0.35rem;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 12px;
+      padding: 0.35rem;
+    }
+    .nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav button.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .nav button .badge {
+      display: inline-block;
+      min-width: 1.25rem;
+      margin-left: 0.35rem;
+      padding: 0 0.35rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
+      line-height: 1.35rem;
+      vertical-align: middle;
+    }
+    .nav button .badge:empty,
+    .nav button .badge[data-zero="true"] { display: none; }
+    .view[hidden] { display: none !important; }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+    }
+    .product-card img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+    .product-card .body {
+      padding: 1rem 1.1rem 1.15rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .product-card h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+    .product-card .price {
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      max-width: 520px;
+    }
+    .panel h2 { margin: 0 0 0.35rem; font-size: 1.25rem; }
+    .panel .lead { margin: 0 0 1.25rem; color: var(--muted); font-size: 0.9rem; }
+    .line-list { list-style: none; margin: 0; padding: 0; }
+    .line-item {
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .line-item:last-child { border-bottom: none; }
+    .line-item img {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .line-item .name { font-weight: 600; font-size: 0.95rem; }
+    .line-item .meta { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+    .qty-controls { display: flex; align-items: center; gap: 0.35rem; }
+    .qty-controls button {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .qty-controls span { min-width: 1.25rem; text-align: center; font-size: 0.85rem; }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,.08);
+      font-size: 1.1rem;
+    }
+    .empty-state {
+      color: var(--muted);
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: 0.95rem;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, opacity .15s;
+    }
+    .btn-add {
+      margin-top: auto;
+      padding: 0.7rem 1rem;
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .btn-add:hover { background: #2f3f56; }
+    .btn-primary {
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: 0.85rem 1rem;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-link {
+      margin-top: 1rem;
+      width: 100%;
+      padding: 0.65rem;
+      background: transparent;
+      color: var(--accent);
+      border: 1px dashed rgba(59,130,246,.4);
+    }
+    .shop-banner {
+      margin-top: 1.5rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .shop-banner strong { color: var(--text); }
+  .btn-ghost {
+      padding: 0.45rem 0.85rem;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .spinner {
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .banner-error {
+      background: rgba(239,68,68,.15);
+      border: 1px solid rgba(239,68,68,.35);
+      color: #fecaca;
+      padding: 1rem;
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+    .toast {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    .toast.ok { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.35); color: #bbf7d0; }
+    .toast.err { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.35); color: #fecaca; }
+    #catalog-status { grid-column: 1 / -1; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header>
+      <div>
+        <h1>Demo Shop</h1>
+        <p>Order → Payment microservices · traces in Jaeger</p>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <button type="button" class="active" data-nav="shop">Shop</button>
+        <button type="button" data-nav="create-order">
+          Create order <span class="badge" id="badge-cart">0</span>
+        </button>
+        <button type="button" data-nav="pay">
+          Pay <span class="badge" id="badge-pay">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <div id="catalog-error" class="banner-error" hidden></div>
+
+    <!-- Shop: products + add to cart only -->
+    <section class="view" id="view-shop" data-view="shop">
+      <section class="products-grid" id="products" aria-live="polite">
+        <p id="catalog-status">Loading products…</p>
+      </section>
+      <div class="shop-banner" id="shop-cart-hint" hidden>
+        <span><strong id="shop-cart-count">0</strong> items in cart</span>
+        <button type="button" class="btn btn-ghost" data-goto="create-order">Create order →</button>
+      </div>
+    </section>
+
+    <!-- Create order: cart review + POST /api/orders only -->
+    <section class="view" id="view-create-order" data-view="create-order" hidden>
+      <div class="panel">
+        <h2>Create order</h2>
+        <p class="lead">Review your cart and save orders on the order service (no payment yet).</p>
+        <div id="create-order-body"></div>
+        <button type="button" class="btn btn-primary" id="btn-create-order" disabled>Create order</button>
+        <div id="create-order-toast" hidden></div>
+        <button type="button" class="btn btn-link" data-goto="pay" id="goto-pay-after-create" hidden>
+          Continue to Pay →
+        </button>
+      </div>
+    </section>
+
+    <!-- Pay: confirmed orders + POST .../pay only -->
+    <section class="view" id="view-pay" data-view="pay" hidden>
+      <div class="panel">
+        <h2>Pay</h2>
+        <p class="lead">Charge confirmed orders via the payment microservice (watch the trace in Jaeger).</p>
+        <div id="pay-body"></div>
+        <button type="button" class="btn btn-primary" id="btn-pay" disabled>Pay</button>
+        <div id="pay-toast" hidden></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
