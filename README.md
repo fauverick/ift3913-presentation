@@ -47,7 +47,7 @@ OTEL_SERVICE_NAME=order-service python order-service/app.py
 cd frontend && python -m http.server 8081
 ```
 
-Open http://localhost:8080, click **Place order**, then in Jaeger search service **order-service** and open the latest trace. You should see spans for both **order-service** and **payment-service** on one trace.
+Open http://localhost:8081, click **Place order**, then in Jaeger search service **order-service** and open the latest trace. You should see spans for both **order-service** and **payment-service** on one trace.
 
 ### Environment variables
 

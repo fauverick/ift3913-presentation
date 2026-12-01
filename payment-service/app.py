@@ -28,7 +28,7 @@ def pay():
     if order_id is None or amount is None:
         return jsonify({"error": "order_id and amount are required"}), 400
 
-    time.sleep(1)
+    time.sleep(2)
     transaction_id = f"txn-{uuid.uuid4().hex[:12]}"
     return jsonify(
         {
